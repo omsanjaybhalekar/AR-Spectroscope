@@ -1,0 +1,61 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+public class SpectrumAnalyzer : MonoBehaviour
+{
+    public WebCamTexture webcamTexture;
+    public RawImage displayImage;
+    public Text wavelengthText;
+    
+    void Start()
+    {
+        webcamTexture = new WebCamTexture();
+        displayImage.texture = webcamTexture;
+        webcamTexture.Play();
+    }
+    
+    void Update()
+    {
+        if (webcamTexture.didUpdateThisFrame)
+        {
+            AnalyzeSpectrum();
+        }
+    }
+    
+    void AnalyzeSpectrum()
+    {
+        Color32[] pixels = webcamTexture.GetPixels32();
+        // Implement spectrum analysis logic here
+        // Convert RGB to wavelength (approximation)
+        
+        // Example: Average color analysis
+        Color32 averageColor = GetAverageColor(pixels);
+        float wavelength = RGBToWavelength(averageColor);
+        
+        wavelengthText.text = $"Peak Wavelength: {wavelength:F1} nm";
+    }
+    
+    Color32 GetAverageColor(Color32[] pixels)
+    {
+        int r = 0, g = 0, b = 0;
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            r += pixels[i].r;
+            g += pixels[i].g;
+            b += pixels[i].b;
+        }
+        
+        int count = pixels.Length;
+        return new Color32((byte)(r/count), (byte)(g/count), (byte)(b/count), 255);
+    }
+    
+    float RGBToWavelength(Color32 color)
+    {
+        // Simple RGB to wavelength approximation
+        // This is a simplified conversion - real spectrum analysis is complex
+        float hue = Color.RGBToHSV(color, out float h, out float s, out float v);
+        
+        // Map hue to visible spectrum wavelength (380nm to 750nm)
+        return 380 + (h * 370);
+    }
+}
